@@ -137,6 +137,23 @@ class TestBunyanFormatter(TestCase):
         assert log_entry["extra"]["username"] == "john_doe"
         assert log_entry["extra"]["ip_address"] == "192.168.1.100"
 
+    def test_format_custom_fields_after_text_handler(self) -> None:
+        logger = logging.Logger("test_logger")
+        text_handler = StreamHandler(StringIO())
+        text_handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+        logger.addHandler(text_handler)
+
+        stream = StringIO()
+        handler = StreamHandler(stream)
+        handler.setFormatter(self.formatter)
+        logger.addHandler(handler)
+
+        logger.info("Processed %s", "item", extra={"count": 1})
+
+        log_entry = json.loads(stream.getvalue())
+        assert log_entry["msg"] == "Processed item"
+        assert log_entry["extra"] == {"count": 1}
+
     def test_format_nested_custom_fields(self) -> None:
         logger = logging.getLogger("test_logger")
         logger.setLevel(logging.DEBUG)

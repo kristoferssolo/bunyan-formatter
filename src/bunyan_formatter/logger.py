@@ -10,6 +10,8 @@ from typing import Any, Optional
 DEFAULT_FIELDS = {
     "name",
     "msg",
+    "message",
+    "asctime",
     "args",
     "levelname",
     "levelno",
